@@ -6,6 +6,17 @@ topics: ["aws", "amplify", "dynamodb", "auroradsql", "drizzle"]
 published: true
 ---
 
+:::message
+**2026年12月9日追記**
+
+AWS re:Invent 2026でAWS Amplify Gen 3が発表されました！
+PostgreSQLがネイティブに統合され、RDBを標準バックエンドとして利用できるようになりました。
+
+特に、本記事で課題としていた柔軟な検索条件への対応、データ間のリレーション、スキーマ変更やデータ移行への対応について、Amplifyの標準機能で解消できる見込みです。
+
+[AWS公式発表](https://aws.amazon.com/about-aws/whats-new/2026/11/reintroducing-aws-amplify-for-web-apps/)
+:::
+
 ## TL;DR
 
 **小規模な業務システムでも、柔軟な検索条件への対応や継続的な要件変更が求められるなら、Amplify Gen 2でRDBを使う構成を選びたい。**
