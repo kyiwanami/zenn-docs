@@ -1,5 +1,5 @@
 ---
-title: "MCP連携の認可はアプリで判定する"
+title: "アプリの認可判定を主要AI各社のMCPクライアントで検証"
 emoji: "🔐"
 type: "tech"
 topics:
@@ -31,6 +31,12 @@ published: false
 
 この記事では、業務の権限をアプリ側で判定する設計と、外部のAIからMCP経由で操作できるように実装した結果を記載します。
 自作のアプリにAmazon CognitoとAmazon Bedrock AgentCore Gatewayを組み込み、主要4社が提供する7つのMCPクライアントから呼んで認可通りになることを検証しました。
+
+検証の結果は、次のとおりです。
+
+- 7つのMCPクライアントすべてから、資産の一覧取得と登録ができた
+- 承認者以外のトークンで承認のツールを呼ぶと、Gatewayが拒否した
+- Cognito特有の課題が見つかり、対処した
 
 ## 外部のAIとの連携で高まるアプリケーションの価値
 
@@ -266,6 +272,8 @@ export const handler: EventBridgeHandler<'AWS Service Event via CloudTrail', obj
 
 登録時にスコープを送らないChatGPTでも、この処理でログインが通るようになりました。
 
+登録からLambda関数がスコープを足すまでには、8〜32秒かかりました。この間に認可リクエストが届くと`invalid_scope`になり、登録から約2分は同じエラーが続きます。ChatGPTは、アプリを作った時点で登録し、利用者が認可へ進んだ時点で認可リクエストを送ります。本番では登録から約55秒後に認可リクエストが届いたため、エラーは起きませんでした。
+
 :::
 
 :::details Microsoft 365 Copilot（DCR）がツールを呼べない
@@ -299,6 +307,8 @@ export const handler: PreTokenGenerationV2TriggerHandler = async (event) => {
 ```
 
 この結果、Microsoft 365 Copilot（DCR）からツールを実行するときもスコープ不足にならなくなりました。
+
+この関数は、クライアントを限定せず、Gatewayのスコープのない利用者のトークンすべてにスコープを足します。利用者がログインするアプリクライアントは、どれも設定でGatewayのスコープを許されているため、足しても各クライアントが要求できる範囲は広がりません。マシン間の認可（`client_credentials`）のトークンでは、この関数は動きません。また、Gatewayは`aud`が`https://example.com/mcp`のトークンしか受け付けず、受け付けたあともCedarと業務MCPサーバーが利用者のロールで判定します。
 
 :::
 
